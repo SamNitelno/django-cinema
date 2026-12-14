@@ -1,0 +1,33 @@
+{% load static %}<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161218">
+  <title>{{ title }} · Кадр</title>
+  <link rel="icon" href="{% static 'hero.webp' %}" type="image/webp">
+  <link rel="stylesheet" href="{% static 'cinema.css' %}">
+  <script defer src="{% static 'cinema.js' %}"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="{% url 'home' %}" aria-label="Кинотеатр Кадр, главная"><span class="brand-mark" aria-hidden="true"></span>КАДР</a>
+      <nav aria-label="Основное меню">
+        <a href="{% url 'home' %}#schedule">Афиша</a>
+        {% if role == "admin" %}<a href="{% url 'admin:index' %}">Управление</a>{% endif %}
+        {% if role %}
+          {% if role == "cashier" %}<span class="staff-label">Касса</span>{% endif %}
+          <form action="{% url 'logout' %}" method="post">
+            {% csrf_token %}<button class="nav-button" type="submit">Выйти</button>
+          </form>
+        {% else %}
+          <a class="nav-button" href="{% url 'login' %}">Вход для сотрудников</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer class="site-footer"><div class="wrap">Кинотеатр «Кадр» <span>Время сеансов — томское</span></div></footer>
+</body>
+</html>

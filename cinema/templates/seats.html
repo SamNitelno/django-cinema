@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block content %}
+<section class="wrap interior">
+  <a class="back" href="{% url 'home' %}#schedule">← К афише</a>
+  <p class="eyebrow"><span aria-hidden="true"></span>{{ show.hall.name }} · {{ show.starts_at|date:"j E, H:i" }}</p>
+  <h1>{{ show.film.title }}</h1>
+  <div class="seating-layout">
+    <div class="panel room">
+      <div class="room-header"><h2>Схема зала</h2><p>Свободных мест: {{ free }}</p></div>
+      {% if error %}<p class="feedback error" role="alert">{{ error }}</p>{% endif %}
+      {% if selling %}
+        <form method="post" action="{% url 'sell' show.pk %}" data-seat-picker data-price="{{ show.price|unlocalize }}">{% csrf_token %}
+      {% else %}<div data-seat-picker data-price="{{ show.price|unlocalize }}">{% endif %}
+        <div class="seat-scroll" tabindex="0" aria-label="Ряды и места">
+          <div class="seat-map">
+            <div class="screen">Экран</div>
+            {% for row in rows %}
+            <div class="seat-row">
+              <span class="row-number" aria-hidden="true">{{ row.number }}</span>
+              {% for seat in row.seats %}
+                {% if seat.taken %}<span class="seat occupied" aria-label="Ряд {{ row.number }}, место {{ seat.number }}, продано">{{ seat.number }}</span>
+                {% else %}
+                  <label class="seat-choice">
+                    <input type="checkbox" name="seat" value="{{ seat.id }}" data-row="{{ row.number }}" data-seat="{{ seat.number }}" aria-label="Ряд {{ row.number }}, место {{ seat.number }}" {% if started %}disabled{% elif seat.selected %}checked{% endif %}>
+                    <span class="seat" aria-hidden="true">{{ seat.number }}</span>
+                  </label>
+                {% endif %}
+              {% endfor %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="seat-legend">
+          <span><i class="legend-icon"></i>Свободно</span>
+          <span><i class="legend-icon selected"></i>Выбрано</span>
+          <span><i class="legend-icon occupied"></i>Продано</span>
+        </div>
+        {% if started %}
+          <p class="selection">Сеанс уже начался.</p>
+        {% else %}
+          <div class="selection">
+            <p data-selection aria-live="polite">{% if free %}Выберите места на схеме.{% else %}Все билеты проданы.{% endif %}</p>
+            {% if selling and free %}<button class="button primary" type="submit" data-sell>Продать билеты</button>{% endif %}
+          </div>
+        {% endif %}
+      {% if selling %}</form>{% else %}</div>{% endif %}
+    </div>
+    <aside class="panel session-summary">
+      <h2>О сеансе</h2>
+      <dl>
+        <div><dt>Начало</dt><dd>{{ show.starts_at|date:"j E, H:i" }}</dd></div>
+        <div><dt>Зал</dt><dd>{{ show.hall.name }}</dd></div>
+        <div><dt>Билет</dt><dd>{{ show.price }} ₽</dd></div>
+      </dl>
+      {% if not selling and not started and free %}
+        <p>Назовите кассиру фильм, время сеанса и выбранные места.</p>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

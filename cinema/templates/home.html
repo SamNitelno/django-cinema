@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-inner">
+    <p class="eyebrow"><span aria-hidden="true"></span>Кинотеатр</p>
+    <h1>Кадр</h1>
+    <p class="hero-description">Выберите фильм, сеанс и место в зале. Билет можно купить в кассе.</p>
+    <a class="button primary" href="#schedule">Смотреть афишу <span aria-hidden="true">↓</span></a>
+  </div>
+</section>
+<section class="wrap schedule" id="schedule">
+  <div class="section-header">
+    <h2>Афиша</h2>
+    <nav class="date-tabs" aria-label="Фильтр по дате">
+      <a href="{% url 'home' %}#schedule" {% if not selected %}aria-current="true"{% endif %}>Все сеансы</a>
+      {% for iso, label in dates.items %}
+        <a href="?date={{ iso }}#schedule" {% if iso == selected %}aria-current="true"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+  <div class="cards">
+    {% for card in films %}
+    <article class="film-card">
+      <div class="film-art">
+        <img src="{% static card.film.image %}" alt="" width="1536" height="1024" loading="lazy">
+        <span class="age">{{ card.film.age }}+</span>
+      </div>
+      <div class="film-body">
+        <p class="film-meta">{{ card.film.genre }} <span>·</span> {{ card.film.duration }} мин</p>
+        <h3>{{ card.film.title }}</h3>
+        <p class="description">{{ card.film.description }}</p>
+        <ul class="show-list" aria-label="Сеансы фильма {{ card.film.title }}">
+          {% for show in card.shows %}
+          <li><a href="{% url 'seats' show.pk %}">
+            <time datetime="{{ show.starts_at|date:'c' }}">{{ show.starts_at|date:"H:i" }}</time>
+            <span class="show-meta">{{ show.starts_at|date:"j E" }} · {{ show.hall.name }}</span>
+            <span class="show-price">{{ show.price }} ₽ <span aria-hidden="true">↗</span></span>
+          </a></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </article>
+    {% empty %}
+    <div class="empty">Сеансов на выбранную дату нет. <a href="{% url 'home' %}#schedule">Посмотреть всю афишу</a></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

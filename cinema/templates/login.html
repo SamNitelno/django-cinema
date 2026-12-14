@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="wrap interior compact">
+  <a class="back" href="{% url 'home' %}">← К афише</a>
+  <h1>Вход</h1>
+  <form class="panel login-form" method="post" action="{% url 'login' %}">
+    {% csrf_token %}
+    {% if error %}<p class="feedback error" role="alert">{{ error }}</p>{% endif %}
+    <label>Логин<input name="username" autocomplete="username" maxlength="150" required autofocus></label>
+    <label>Пароль<input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="button primary" type="submit">Войти</button>
+  </form>
+</section>
+{% endblock %}

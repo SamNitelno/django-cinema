@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="wrap interior compact">
+  <a class="back" href="{% url 'seats' show.pk %}">← К схеме зала</a>
+  {% for ticket in tickets %}
+  {% with position=ticket.position %}
+  <div class="ticket-entry">
+    <article class="ticket">
+      <p class="ticket-heading">Кинотеатр «Кадр» <span>Билет № {{ ticket.pk }}</span></p>
+      <h1>{{ show.film.title }}</h1>
+      <p>{{ show.starts_at|date:"j E, H:i" }} · {{ show.hall.name }}</p>
+      <div class="ticket-stub">
+        <dl>
+          <div><dt>Ряд</dt><dd>{{ position.0 }}</dd></div>
+          <div><dt>Место</dt><dd>{{ position.1 }}</dd></div>
+          <div><dt>Оплачено</dt><dd>{{ ticket.price }} ₽</dd></div>
+        </dl>
+      </div>
+    </article>
+    {% if tickets|length > 1 %}<a class="back ticket-single" href="{% url 'receipt' ticket.pk %}">Открыть билет № {{ ticket.pk }}</a>{% endif %}
+  </div>
+  {% endwith %}
+  {% endfor %}
+  <button class="button primary print-button" type="button" data-print>{% if tickets|length > 1 %}Распечатать билеты{% else %}Распечатать билет{% endif %}</button>
+</section>
+{% endblock %}
