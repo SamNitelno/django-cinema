@@ -13,7 +13,6 @@
 Нужен Python 3.11 или новее. Из корня проекта в отдельном терминале:
 
 ```powershell
-cd .\django-cinema
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe manage.py migrate
